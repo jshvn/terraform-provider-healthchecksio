@@ -23,8 +23,8 @@ ARG TOFU_SUMS=f4549fb464a51df939e19c3128f14ee756f9fc75af9bf9a7eadfeef56181bcd6
 ARG GORELEASER_VERSION=2.20.7
 ARG GORELEASER_SUMS=8eb18c440a5009e9c2c5961e1f227f482fe3e91e26e55665f2af6772beec40df
 # renovate: datasource=github-releases depName=golangci/golangci-lint extractVersion=^v(?<version>.*)$
-ARG GOLANGCI_LINT_VERSION=2.15.0
-ARG GOLANGCI_LINT_SUMS=364f56cb7ef4555e42bb1754b432b0f40bd914477d962c5888c8a8b5378ce8b6
+ARG GOLANGCI_LINT_VERSION=2.16.0
+ARG GOLANGCI_LINT_SUMS=0a5ac511a2cc975ef51a0f7f488fad2a4b8a4b9ad0171456ea9d020f1c7f00b8
 
 RUN set -eu; \
     case "$(apk --print-arch)" in \
