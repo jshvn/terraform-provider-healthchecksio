@@ -4,13 +4,14 @@
   "postUpdateOptions": ["gomodTidy"],
   "customManagers": [
     {
-      "description": "The healthchecks image in the Taskfile is written repo:tag@sha256:digest; the shape is what is matched",
+      "description": "The healthchecks image in the Taskfile is written repo:tag@sha256:digest; the shape is what is matched. Its tags have two or three parts (v5.1, v5.0.3), and loose versioning compares both kinds",
       "customType": "regex",
       "managerFilePatterns": ["/^Taskfile\\.yml$/"],
       "matchStrings": [
         "(?<depName>[^\\s\"'=:]+):(?<currentValue>[^\\s\"'@]+)@(?<currentDigest>sha256:[a-f0-9]{64})"
       ],
-      "datasourceTemplate": "docker"
+      "datasourceTemplate": "docker",
+      "versioningTemplate": "loose"
     },
     {
       "description": "A version an action reads from its version input, with a # renovate: comment above it that names the release source",
