@@ -13,6 +13,7 @@ import (
 	"io"
 	"net/http"
 	"net/url"
+	"regexp"
 	"strconv"
 	"strings"
 	"time"
@@ -26,6 +27,10 @@ const DefaultURL = "https://healthchecks.io/api/v3/"
 // HTTP 429 and 5xx. The API accepts a maximum of 100 requests in one minute. The last
 // wait (8 s) is longer than a short burst.
 const maxAttempts = 5
+
+// pathRE matches each path that the client sends: the name of an endpoint, a UUID or a
+// unique_key, and the number of a ping. No element of such a path is "." or "..".
+var pathRE = regexp.MustCompile(`^[A-Za-z0-9/-]*$`)
 
 // Client can operate from more than one goroutine at the same time.
 //
@@ -113,6 +118,11 @@ func IsNotFound(err error) bool {
 // a 5xx or a network error, do tries again, but not for a create: the server can have
 // made the check.
 func (c *Client) do(ctx context.Context, method, path string, query url.Values, in, out any) error {
+	if !pathRE.MatchString(path) {
+		// send cleans the path. Thus, an identifier with a ".." element moves the request
+		// to a different endpoint. The error does not show the identifier: see APIError.
+		return errors.New("healthchecks API: the identifier of the check is not a UUID or a unique_key")
+	}
 	var body []byte
 	if in != nil {
 		var err error
@@ -152,7 +162,7 @@ func (c *Client) do(ctx context.Context, method, path string, query url.Values, 
 
 // send does one HTTP request. It gives the status, the body and the Retry-After header.
 func (c *Client) send(ctx context.Context, method, path string, query url.Values, body []byte, create bool) (int, []byte, string, error) {
-	u := c.base.JoinPath(path)
+	u := c.base.JoinPath(path) //nolint:gosec // G125: do accepts only a path that pathRE matches.
 	u.RawQuery = query.Encode()
 	var reader io.Reader
 	if body != nil {
