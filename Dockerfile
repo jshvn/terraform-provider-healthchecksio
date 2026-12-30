@@ -1,6 +1,6 @@
 # The toolbox: each task operates in this image, on a laptop and in CI. Go builds the
 # provider for all release platforms from this one image, because the build uses no cgo.
-FROM golang:1.27.3-alpine@sha256:d200d2dd76b03a99b52651fd1325aff7dcd35422c35c01bac56571b0507f3deb
+FROM golang:1.27.5-alpine@sha256:8a75a689dd0c842764e6df05ff6d8a06fd2c2824f3668352f747bef28e6b39fa
 # The mount does not always contain .git, and no code reads the VCS stamp.
 ENV GOFLAGS=-buildvcs=false CGO_ENABLED=0
 # GoReleaser needs git for a release, and gpg to sign the checksums.
@@ -14,14 +14,14 @@ RUN apk add --no-cache git gnupg
 # source. No registry gives the hash. Thus, change the hash of the SHA256SUMS file in that
 # pull request, or the image build fails.
 # renovate: datasource=github-releases depName=hashicorp/terraform extractVersion=^v(?<version>.*)$
-ARG TERRAFORM_VERSION=1.17.0
-ARG TERRAFORM_SUMS=8a324f66c91b6d741e88eed20f655bcf4d92dbe34bdcc894d085dfaf3d432abd
+ARG TERRAFORM_VERSION=1.17.3
+ARG TERRAFORM_SUMS=92ec4765278c56e0bdb4c2bfca371ecae68893987fc9d84df69d272e2732896b
 # renovate: datasource=github-releases depName=opentofu/opentofu extractVersion=^v(?<version>.*)$
-ARG TOFU_VERSION=1.13.2
-ARG TOFU_SUMS=b360c787954a5f181bdc6757b96aed478f6a974df35ca08894bb53af4012f936
+ARG TOFU_VERSION=1.13.13
+ARG TOFU_SUMS=f4549fb464a51df939e19c3128f14ee756f9fc75af9bf9a7eadfeef56181bcd6
 # renovate: datasource=github-releases depName=goreleaser/goreleaser extractVersion=^v(?<version>.*)$
-ARG GORELEASER_VERSION=2.19.0
-ARG GORELEASER_SUMS=f326ec8ef1e68d76cc9cdfeaedfbe34cea85ffd775d781e8fc2d6bb3fd80923e
+ARG GORELEASER_VERSION=2.20.7
+ARG GORELEASER_SUMS=8eb18c440a5009e9c2c5961e1f227f482fe3e91e26e55665f2af6772beec40df
 # renovate: datasource=github-releases depName=golangci/golangci-lint extractVersion=^v(?<version>.*)$
 ARG GOLANGCI_LINT_VERSION=2.15.0
 ARG GOLANGCI_LINT_SUMS=364f56cb7ef4555e42bb1754b432b0f40bd914477d962c5888c8a8b5378ce8b6
