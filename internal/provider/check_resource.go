@@ -87,7 +87,7 @@ func checkResourceAttributes() map[string]schema.Attribute {
 			Optional:            true,
 			Computed:            true,
 			Default:             setdefault.StaticValue(stringSet(nil)),
-			Validators:          []validator.Set{setvalidator.ValueStringsAre(stringvalidator.RegexMatches(regexp.MustCompile(`^[^,]+$`), "must not contain a comma"))},
+			Validators:          []validator.Set{setvalidator.ValueStringsAre(stringvalidator.RegexMatches(regexp.MustCompile(`^[^,]+$`), "must not contain a comma")), maxJoined(200)},
 		}
 	}
 	filter := func(desc string) schema.BoolAttribute {
@@ -111,7 +111,7 @@ func checkResourceAttributes() map[string]schema.Attribute {
 		"tags": schema.SetAttribute{
 			MarkdownDescription: "The tags of the check. A tag cannot contain a space.",
 			ElementType:         types.StringType, Optional: true, Computed: true, Default: setdefault.StaticValue(stringSet(nil)),
-			Validators: []validator.Set{setvalidator.ValueStringsAre(stringvalidator.RegexMatches(regexp.MustCompile(`^\S+$`), "must not contain a space"))},
+			Validators: []validator.Set{setvalidator.ValueStringsAre(stringvalidator.RegexMatches(regexp.MustCompile(`^\S+$`), "must not contain a space")), maxJoined(500)},
 		},
 		"desc": schema.StringAttribute{MarkdownDescription: "The description of the check.", Optional: true, Computed: true, Default: stringdefault.StaticString(""), Validators: []validator.String{stringvalidator.LengthAtMost(10000)}},
 		"timeout": schema.Int64Attribute{

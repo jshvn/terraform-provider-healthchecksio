@@ -107,6 +107,22 @@ func TestNetworkError(t *testing.T) {
 	}
 }
 
+// An identifier that is not a UUID or a unique_key can move the request to a different
+// endpoint. The client sends no request, and the error does not show the identifier.
+func TestRejectsIdentifierOutsideThePath(t *testing.T) {
+	calls := 0
+	c, _ := newTest(t, func(http.ResponseWriter, *http.Request) { calls++ })
+	for _, id := range []string{"..", "../../accounts/login", "u-1/../..", "u-1?x=1", "u-1%2F..", "u 1"} {
+		err := c.DeleteCheck(context.Background(), id)
+		if err == nil || strings.Contains(err.Error(), id) || calls != 0 {
+			t.Errorf("DeleteCheck(%q): err %v, calls %d", id, err, calls)
+		}
+	}
+	if err := c.DeleteCheck(context.Background(), "31365bce-8da9-4729-8ff3-aaa71d56b712"); err != nil || calls != 1 {
+		t.Fatalf("DeleteCheck with a UUID: err %v, calls %d", err, calls)
+	}
+}
+
 // The message has no path: a path can contain the UUID, which is the ping credential,
 // and Terraform shows the message.
 func TestNotFound(t *testing.T) {
