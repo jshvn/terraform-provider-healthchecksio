@@ -20,7 +20,7 @@ vars:
       fi
   IMAGE: terraform-provider-healthchecksio-toolbox:local
   # The server for the acceptance tests. Change the tag and the digest together.
-  HC_IMAGE: healthchecks/healthchecks:v5.0.3@sha256:5eb96eb72dc63ac24743f1c0fc4469931155329e05c9781a0809320de0ae479c
+  HC_IMAGE: healthchecks/healthchecks:v5.1@sha256:b9bbb91f605a57715808cb0c356e7e426727cd0223cc4138d1d2ef07b073f09b
   # Apple container shows a progress spinner on a terminal. `docker run` has no such flag.
   QUIET: '{{if eq .ENGINE "container"}}--progress none{{end}}'
   # Apple container gives a container 1 GB. Four Go builds in parallel need more. Docker
