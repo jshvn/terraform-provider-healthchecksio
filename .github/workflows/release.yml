@@ -26,7 +26,7 @@ jobs:
       - uses: go-task/setup-task@a00fbb05ce67b35648be3c78cbc9fd85354c757e # v2.2.0
         with:
           # renovate: datasource=github-releases depName=go-task/task extractVersion=^v(?<version>.*)$
-          version: 3.54.0
+          version: 3.55.0
       - run: task check
       - run: task acc
 
@@ -47,11 +47,11 @@ jobs:
       - uses: go-task/setup-task@a00fbb05ce67b35648be3c78cbc9fd85354c757e # v2.2.0
         with:
           # renovate: datasource=github-releases depName=go-task/task extractVersion=^v(?<version>.*)$
-          version: 3.54.0
+          version: 3.55.0
       # The RSA signing key, from a vault addressed by UUID. The private key is base64 on one
       # line, because a password field can lose the line breaks of an armored key.
       - name: Load the signing key from 1Password
-        uses: 1password/load-secrets-action@70062d7a876d3eb6334754fa26efd2fbd90c32f2 # v5.0.1
+        uses: 1password/load-secrets-action@55bb48c218ea7595f76ba4566718d9d09d9ab9c8 # v5.0.2
         with:
           export-env: true
         env:
