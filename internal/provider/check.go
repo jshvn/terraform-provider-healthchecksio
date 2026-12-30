@@ -6,9 +6,11 @@ import (
 	"regexp"
 	"slices"
 	"strings"
+	"unicode/utf8"
 
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
+	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 
 	"github.com/jshvn/terraform-provider-healthchecksio/internal/client"
@@ -36,6 +38,33 @@ var lowerUUIDRE = regexp.MustCompile(`^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a
 
 // uniqueKeyRE matches a unique_key: 40 lowercase hex digits.
 var uniqueKeyRE = regexp.MustCompile(`^[0-9a-f]{40}$`)
+
+// maxJoined is a validator for a set that the provider sends as one string, with one
+// separator between each two elements. The value is the maximum number of characters
+// that the server accepts for that string.
+type maxJoined int
+
+func (m maxJoined) Description(context.Context) string {
+	return fmt.Sprintf("the elements and one separator between each two elements must have a maximum of %d characters", int(m))
+}
+
+func (m maxJoined) MarkdownDescription(ctx context.Context) string { return m.Description(ctx) }
+
+func (m maxJoined) ValidateSet(_ context.Context, req validator.SetRequest, resp *validator.SetResponse) {
+	elems := req.ConfigValue.Elements()
+	n := len(elems) - 1
+	for _, e := range elems {
+		s, ok := e.(types.String)
+		if !ok || s.IsUnknown() {
+			return
+		}
+		n += utf8.RuneCountInString(s.ValueString())
+	}
+	if n > int(m) {
+		resp.Diagnostics.AddAttributeError(req.Path, "Invalid Attribute Value Length", fmt.Sprintf(
+			"The server accepts a maximum of %d characters for the elements and one separator between each two elements. This value has %d.", int(m), n))
+	}
+}
 
 // checkFields contains the attributes that the resource, the list resource and the
 // check data sources share. Each name is the name of the API field, but tags, channels

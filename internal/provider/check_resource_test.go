@@ -11,11 +11,29 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
+	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
 	"github.com/hashicorp/terraform-plugin-go/tftypes"
 
 	"github.com/jshvn/terraform-provider-healthchecksio/internal/client"
 )
+
+// The provider sends the tags as one string, and the server accepts a maximum of 500
+// characters. 250 tags of one character make 499 characters with the spaces, and 251
+// tags make 501. Each tag here has 3 bytes: the limit is in characters, not in bytes.
+func TestMaxJoined(t *testing.T) {
+	for n, wantErr := range map[int]bool{250: false, 251: true} {
+		tags := make([]string, n)
+		for i := range tags {
+			tags[i] = string(rune(0x4e00 + i))
+		}
+		var resp validator.SetResponse
+		maxJoined(500).ValidateSet(context.Background(), validator.SetRequest{ConfigValue: stringSet(tags)}, &resp)
+		if resp.Diagnostics.HasError() != wantErr {
+			t.Errorf("%d tags: diagnostics %v, want an error: %t", n, resp.Diagnostics, wantErr)
+		}
+	}
+}
 
 // A state from another provider has no uuid. With no uuid, the path of the request is
 // the list endpoint, and the response is a blank check. Thus, Read must stop before the
